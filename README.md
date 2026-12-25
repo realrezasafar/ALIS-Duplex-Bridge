@@ -2,6 +2,8 @@
 
 **v0.1.0 · Independent reference implementation**
 
+[**Support ALIS**](#support-alis) · [**Contact ALIS for paid integration**](mailto:founder@helloalis.com?subject=ALIS%20integration%20inquiry)
+
 Attribution: ALIS · Reza Safarzadeh Fallahhesar · [helloalis.com](https://helloalis.com). This is static, human-readable attribution only; neither the source header nor the homepage is sent in model prompts, and the code never calls that website. No analytics, telemetry, downloads or tracking are included.
 
 A small, dependency-free Python relay that sends a bounded text task to an OpenAI model, passes its answer to a Claude model for review, then passes the review back. Either provider may go first. The relay durably records the handoffs and stops on configurable limits. It is a reference design for developing a two-way multi-model workflow with one's own authorized API credentials, not a replacement for either provider's products.
@@ -159,7 +161,10 @@ Need a custom AI-to-AI workflow, reliable agent coordination, or an evidence-bas
 
 If this project helps you, you can support its continued development by starring the repository, contributing a useful issue or test case, or contacting us about voluntary financial support.
 
-Business and sponsorship inquiries: founder@helloalis.com
-Website: https://helloalis.com/
+[**Contact ALIS about financial support →**](mailto:founder@helloalis.com?subject=Support%20ALIS)
+
+[**Visit the ALIS website →**](https://helloalis.com/)
+
+Direct online support payments are not yet enabled. Business and sponsorship inquiries: founder@helloalis.com
 
 Please do not share credentials or sensitive business data in public issues. Payment arrangements will be confirmed privately through an authorized payment method.
