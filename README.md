@@ -2,7 +2,7 @@
 
 **v0.1.0 · Independent reference implementation**
 
-[**Support ALIS**](#support-alis) · [**Contact ALIS for paid integration**](mailto:founder@helloalis.com?subject=ALIS%20integration%20inquiry)
+[**💙 Support ALIS — USDT (TRON)**](SUPPORT.md) · [**Contact ALIS for paid integration**](mailto:founder@helloalis.com?subject=ALIS%20integration%20inquiry)
 
 Attribution: ALIS · Reza Safarzadeh Fallahhesar · [helloalis.com](https://helloalis.com). This is static, human-readable attribution only; neither the source header nor the homepage is sent in model prompts, and the code never calls that website. No analytics, telemetry, downloads or tracking are included.
 
@@ -159,12 +159,12 @@ Need a custom AI-to-AI workflow, reliable agent coordination, or an evidence-bas
 
 ## Support ALIS
 
-If this project helps you, you can support its continued development by starring the repository, contributing a useful issue or test case, or contacting us about voluntary financial support.
+If this project helps you, support its continued development with a star, a useful issue or test case, or a voluntary contribution.
 
-[**Contact ALIS about financial support →**](mailto:founder@helloalis.com?subject=Support%20ALIS)
+[**💙 Support ALIS directly with USDT on TRON →**](SUPPORT.md)
+
+The support page provides the dedicated receiving address and QR code. Choose your own amount in your wallet. Support is optional and is not a purchase, subscription, investment, or promise of a financial return.
 
 [**Visit the ALIS website →**](https://helloalis.com/)
 
-Direct online support payments are not yet enabled. Business and sponsorship inquiries: founder@helloalis.com
-
-Please do not share credentials or sensitive business data in public issues. Payment arrangements will be confirmed privately through an authorized payment method.
+For paid implementation, business and sponsorship inquiries: founder@helloalis.com. Please do not share credentials or sensitive business data in public issues.
