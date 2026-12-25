@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALIS · Agent Control Center</title>
+<style nonce="__NONCE__">
+:root{color-scheme:dark;--bg:#07111c;--panel:#112131;--line:#2c435a;--text:#f2f7ff;--dim:#b1c4d7;--blue:#75bfff;--green:#95ecc3;--orange:#ffce84;--red:#ffb0b8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#16334d 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1250px;margin:auto;padding:24px}h1{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.04em;line-height:1.12;margin:10px 0}h2,h3{margin:0 0 10px;line-height:1.25}.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-weight:750;font-size:.73rem;color:var(--blue)}p{color:var(--dim);margin:6px 0 12px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:22px}.tag{border:1px solid var(--line);padding:6px 11px;border-radius:999px;color:var(--green);font-size:.8rem;white-space:nowrap}.grid{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 8px 25px #050b1170;margin-bottom:15px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-size:.86rem;display:block;color:var(--dim);margin-bottom:12px;font-weight:650}input,textarea,select,button{font:inherit}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #49637c;background:#091521;color:var(--text);border-radius:8px;padding:10px;margin-top:4px}input:focus,textarea:focus,select:focus,button:focus,a:focus{outline:2px solid var(--blue);outline-offset:2px}textarea{min-height:100px;resize:vertical}button{border:1px solid var(--line);border-radius:9px;padding:10px 14px;color:var(--text);background:#203d56;font-weight:700;cursor:pointer}button.primary{background:#75bfff;color:#081b2b;border-color:#75bfff}button.stop{background:#663443;border-color:#a45b68}button:disabled{opacity:.45;cursor:not-allowed}.buttons{display:flex;gap:8px;flex-wrap:wrap}.box{padding:12px;border-radius:8px;border:1px solid var(--line);margin:10px 0;color:var(--dim);font-size:.83rem}.warn{border-color:#aa7747;color:var(--orange)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.metric{background:#091827;border:1px solid var(--line);padding:12px;border-radius:10px;min-width:0}.metric span{font-size:.76rem;display:block;color:var(--dim)}.metric b{font-size:1.35rem;overflow-wrap:anywhere}.state{font-size:1.2rem;font-weight:800;color:var(--blue);text-transform:capitalize}.alert{color:var(--orange);overflow-wrap:anywhere}.agent-line{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0;flex-wrap:wrap}.agent{padding:12px 20px;border:1px solid var(--line);border-radius:9px;background:#122f44}.agent.anthropic{background:#342b24}.flow{font-size:1.5rem;color:var(--green)}.msg{padding:12px 14px;border-radius:9px;border:1px solid var(--line);margin:8px 0;background:#0d1b2a}.msg h3{font-size:.84rem;color:var(--blue)}.msg.anthropic h3{color:var(--orange)}.msg div{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}.empty{color:var(--dim);font-style:italic}.table-wrap{max-width:100%;overflow:auto}table{border-collapse:collapse;width:100%;font-size:.84rem}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--dim)}a{color:var(--blue)}footer{color:var(--dim);font-size:.8rem;border-top:1px solid var(--line);padding:16px 0}.hidden{display:none!important}@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){main{padding:12px}.panel{padding:13px}.row{grid-template-columns:1fr}}
+</style></head><body><main>
+<header class="top"><div><div class="eyebrow">ALIS · Independent open-source reference</div><h1>Agent Control Center</h1><p>Coordinate two AI participants through a bounded, auditable text relay.</p></div><div class="tag">LOCAL ONLY · 127.0.0.1</div></header>
+<div class="grid"><section>
+<div class="panel"><h2>1. Choose your run</h2><form id="runform" autocomplete="off" novalidate>
+<label>Mode<select id="mode"><option value="mock">Offline demo · no API keys or charges</option><option value="api">Real provider APIs · opt-in, may cost money</option></select></label>
+<label>Goal<textarea id="goal" maxlength="4000">Compare ways to verify that an AI assistant completed a task.</textarea></label>
+<label>First participant<select id="start"><option value="openai">OpenAI → Anthropic</option><option value="anthropic">Anthropic → OpenAI</option></select></label>
+<div id="api-fields" class="hidden">
+<div class="box warn">Only use authorized API credentials and models. Real API usage is not included in a consumer subscription. Keys entered here stay in this local process for this run, never in URLs or the saved queue. Blank fields use configured environment keys if available.</div>
+<label>OpenAI model ID<input id="openai_model" maxlength="128" autocomplete="off" placeholder="Your authorized text model"></label>
+<label>OpenAI API key (optional if configured)<input id="openai_key" type="password" maxlength="512" autocomplete="off" spellcheck="false"></label>
+<label>Anthropic model ID<input id="anthropic_model" maxlength="128" autocomplete="off" placeholder="Your authorized Claude text model"></label>
+<label>Anthropic API key (optional if configured)<input id="anthropic_key" type="password" maxlength="512" autocomplete="off" spellcheck="false"></label>
+<label><input id="consent" type="checkbox"> I authorize real, potentially billable API calls and sending this goal and peer text to both providers.</label>
+</div>
+<h3>2. Set boundaries</h3><div class="row"><label>Reply limit (2–12)<input id="turns" type="number" min="2" max="12" value="4"></label><label>Attempt limit (2–24)<input id="requests" type="number" min="2" max="24" value="4"></label><label>Time cap (10–300 s)<input id="seconds" type="number" min="10" max="300" value="120"></label><label>Output tokens per reply<input id="output_tokens" type="number" min="64" max="1024" value="400"></label></div>
+<label>Token-proxy budget<input id="proxy_budget" type="number" min="2000" max="200000" value="25000"></label><p>Proxy units are a conservative local limit, not an exact token count or dollar cap.</p>
+<div class="buttons"><button class="primary" id="start-btn" type="submit">Start offline demo</button><button class="stop" id="stop-btn" type="button" disabled>Stop run</button><button id="quit-btn" type="button">Exit</button></div>
+<p id="message" class="alert" role="status" aria-live="polite"></p></form></div>
+<div class="panel"><h3>Support independent development</h3><p>Use the bridge freely under MIT. If it helps, stars, issues and optional support are welcome.</p><a href="https://github.com/realrezasafar/ALIS-Duplex-Bridge/blob/main/SUPPORT.md" target="_blank" rel="noopener noreferrer">Support ALIS · USDT (TRON)</a></div></section>
+<section><div class="panel"><div class="eyebrow">Execution status</div><div id="state" class="state" aria-live="polite">Idle</div><p id="reason">Ready for offline demonstration.</p><div class="agent-line"><div class="agent">OpenAI</div><div class="flow" aria-label="Bidirectional relay">↔</div><div class="agent anthropic">Anthropic</div></div>
+<div class="stats"><div class="metric"><span>Mode</span><b id="status-mode">mock</b></div><div class="metric"><span>Replies</span><b id="reply-count">0</b></div><div class="metric"><span>Attempts</span><b id="attempt-count">0</b></div><div class="metric"><span>Proxy units</span><b id="proxy-used">0</b></div></div><p id="limits">Set boundaries and start a task.</p><p id="job-id"></p></div>
+<div class="panel"><h2>Actual relay transcript</h2><p>Offline output is deterministic mock evidence, not language understanding. Live output is untrusted text; no tools execute it.</p><div id="transcript"><p class="empty">Run the offline demo to see the exchange.</p></div></div>
+<div class="panel"><h2>Attempt ledger</h2><div class="table-wrap"><table><thead><tr><th>Attempt</th><th>Turn</th><th>Provider</th><th>State</th><th>Input</th><th>Output</th></tr></thead><tbody id="ledger"></tbody></table></div><p id="empty-ledger">No attempts recorded.</p></div></section></div>
+<footer>ALIS · Reza Safarzadeh Fallahhesar · <a href="https://helloalis.com/" target="_blank" rel="noopener noreferrer">helloalis.com</a><br>Private local session. SQLite holds sanitized goals and replies. No automatic provider-account login, tools, payments, or guarantee of continuous uptime.</footer></main>
+<script nonce="__NONCE__">
+"use strict";
+const TOKEN="__CSRF__";
+const el=id=>document.getElementById(id);
+const text=(id,value)=>{el(id).textContent=String(value??"");};
+let active=false,closed=false,polling=false;
+const fields=["turns","requests","seconds","output_tokens","proxy_budget"];
+const selected=()=>el("mode").value;
+function configure(){
+  const api=selected()==="api";
+  el("api-fields").classList.toggle("hidden",!api);
+  text("start-btn",api?"Start authorized API run":"Start offline demo");
+  if(!api){el("openai_key").value="";el("anthropic_key").value="";el("consent").checked=false;}
+}
+el("mode").addEventListener("change",configure);
+async function call(path,method="GET",payload=null){
+  const headers={"X-ALIS-CSRF":TOKEN};
+  const options={method,headers,cache:"no-store",credentials:"omit"};
+  if(payload!==null){headers["Content-Type"]="application/json";options.body=JSON.stringify(payload);}
+  const response=await fetch(path,options);
+  const json=await response.json();
+  if(!response.ok)throw Error(json.error||"Local request failed.");
+  return json;
+}
+function add(tag,content,parent,klass=""){
+  const node=document.createElement(tag);node.textContent=String(content??"");
+  if(klass)node.className=klass;parent.appendChild(node);return node;
+}
+let lastRender="";
+function render(s){
+  active=s.active;
+  el("start-btn").disabled=active;el("stop-btn").disabled=!active||s.state==="stopping";el("quit-btn").disabled=active;
+  el("mode").disabled=active;
+  text("state",s.state.replaceAll("_"," "));text("reason",s.reason||"Recorded state.");
+  text("status-mode",s.mode);text("reply-count",s.turn);text("attempt-count",s.requests);text("proxy-used",s.proxy_used);
+  text("limits",s.limits?(`Boundaries: ${s.limits.max_turns} replies · ${s.limits.max_requests} attempts · ${s.limits.max_runtime_s}s · ${s.limits.token_proxy_budget} proxy units`):"Set boundaries and start a task.");
+  text("job-id",s.job_id?("Job ID: "+s.job_id):"");
+  const compare=JSON.stringify([s.transcript,s.attempts]);
+  if(compare===lastRender)return;lastRender=compare;
+  const transcript=el("transcript");transcript.replaceChildren();
+  if(!s.transcript.length)add("p","No committed replies yet.",transcript,"empty");
+  for(const t of s.transcript){
+    const block=document.createElement("div");block.className="msg "+(t.provider==="anthropic"?"anthropic":"openai");
+    add("h3",`TURN ${t.turn} · ${t.provider.toUpperCase()}`,block);
+    add("div",t.text,block);transcript.appendChild(block);
+  }
+  const ledger=el("ledger");ledger.replaceChildren();
+  el("empty-ledger").hidden=Boolean(s.attempts.length);
+  for(const a of s.attempts){
+    const row=document.createElement("tr");
+    for(const x of [a.ordinal,a.turn,a.provider,a.state,a.input_tokens??"—",a.output_tokens??"—"])add("td",x,row);
+    ledger.appendChild(row);
+  }
+}
+async function refresh(){
+ if(closed||polling)return;
+ polling=true;try{render(await call("/api/status"));}catch(_){text("message","Local connection unavailable. Reload after restarting the control center.");}
+ finally{polling=false;}
+}
+el("runform").addEventListener("submit",async e=>{
+ e.preventDefault();if(active||closed)return;
+ const payload={mode:selected(),goal:el("goal").value,start:el("start").value};
+ for(const f of fields)payload[f]=Number(el(f).value);
+ if(payload.mode==="api"){
+    payload.openai_model=el("openai_model").value;payload.anthropic_model=el("anthropic_model").value;
+    payload.openai_key=el("openai_key").value;payload.anthropic_key=el("anthropic_key").value;
+    payload.consent=el("consent").checked;
+ }
+ el("openai_key").value="";el("anthropic_key").value="";el("consent").checked=false;
+ el("start-btn").disabled=true;text("message","Starting bounded run…");
+ try{await call("/api/start","POST",payload);text("message","Run started.");await refresh();}
+ catch(e){text("message",e.message);el("start-btn").disabled=false;}
+ finally{payload.openai_key="";payload.anthropic_key="";}
+});
+el("stop-btn").addEventListener("click",async()=>{
+ el("stop-btn").disabled=true;
+ try{await call("/api/stop","POST",{});text("message","Stop requested. Current reserved attempt may still settle.");await refresh();}
+ catch(e){text("message",e.message);}
+});
+el("quit-btn").addEventListener("click",async()=>{
+ try{await call("/api/quit","POST",{});closed=true;text("state","Closed");text("message","Local server stopped. You can close this tab.");for(const id of ["start-btn","stop-btn","quit-btn"])el(id).disabled=true;}
+ catch(e){text("message",e.message);}
+});
+configure();refresh();setInterval(refresh,500);
+</script></body></html>

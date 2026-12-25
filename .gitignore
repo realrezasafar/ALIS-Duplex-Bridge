@@ -9,3 +9,8 @@ __pycache__/
 .venv/
 *.log
 .DS_Store
+
+# Generated local-only demo/report artifacts
+alis-demo/
+dashboard.html
+queue-status*.html

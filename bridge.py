@@ -23,8 +23,11 @@ import urllib.error
 import urllib.request
 import uuid
 from dataclasses import asdict, dataclass
+from pathlib import Path
 
-VERSION = "0.1.0"
+import bridge_report
+
+VERSION = "0.3.0"
 PROVIDERS = ("openai", "anthropic")
 READY = ("queued", "retry_wait")
 TERMINAL = ("completed", "stopped", "cancelled", "failed", "unknown")
@@ -469,14 +472,16 @@ def parse_result(provider, obj):
         raise AdapterError("unknown", "unusable provider result; execution uncertain") from None
 
 
-def api_call(claim):
+def api_call(claim, credentials=None):
     p = claim["provider"]
     if p == "openai":
-        key = os.environ.get("OPENAI_API_KEY", "")
+        key = (os.environ.get("OPENAI_API_KEY", "") if credentials is None
+               else credentials.get("openai", ""))
         url = "https://api.openai.com/v1/chat/completions"
         headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
     elif p == "anthropic":
-        key = os.environ.get("ANTHROPIC_API_KEY", "")
+        key = (os.environ.get("ANTHROPIC_API_KEY", "") if credentials is None
+               else credentials.get("anthropic", ""))
         url = "https://api.anthropic.com/v1/messages"
         headers = {"x-api-key": key, "anthropic-version": "2023-06-01",
                    "Content-Type": "application/json"}
@@ -518,9 +523,45 @@ def step(store, allow_api=False, runner=None, now=None, worker_remaining=None):
     return True
 
 
+
+def offline_demo(output_dir, turns=4, start="openai"):
+    """Create an isolated demo queue and verify real mock handoffs with no API mode."""
+    if type(turns) is not int or not 2 <= turns <= 12:
+        raise ValueError("demo turns must be an integer in [2, 12]")
+    if start not in PROVIDERS:
+        raise ValueError("invalid starting provider")
+    directory = Path(output_dir)
+    # Never reuse a user's existing queue or replace an existing output directory.
+    directory.mkdir(mode=0o700, exist_ok=False)
+    path = directory / "demo.sqlite"
+    store = Store(path)
+    try:
+        jid = store.submit(
+            "Compare ways to verify that an AI assistant completed a task.",
+            "offline-demo", "mock", start, {}, Limits(max_turns=turns, max_requests=turns))
+        for _ in range(turns):
+            if not step(store, allow_api=False, runner=mock_call):
+                break
+        actual = store.inspect(jid, include_text=True)
+        sequence = [turn["provider"] for turn in actual["turns"]]
+        expected = [PROVIDERS[(PROVIDERS.index(start) + i) % 2] for i in range(turns)]
+        if actual["state"] != "completed" or sequence != expected:
+            raise ValueError("offline demo did not complete the expected provider sequence")
+        for prev, following in zip(actual["turns"], actual["turns"][1:]):
+            if digest(prev["text"])[:12] not in following["text"]:
+                raise ValueError("offline demo failed to verify a peer handoff")
+    finally:
+        store.close()
+    report = bridge_report.write_report(path, directory / "dashboard.html")
+    return {"id": jid, "state": actual["state"], "mode": "mock", "api_calls": 0,
+            "turns": turns, "verified_peer_handoffs": turns - 1,
+            "provider_sequence": sequence, "database": str(path), "dashboard": str(report)}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--db", default="bridge.sqlite", help="local private SQLite file")
+    parser.add_argument("--version", action="version", version=f"ALIS Duplex Bridge {VERSION}")
+    parser.add_argument("--db", default="bridge.sqlite", help="local private SQLite file (not used by demo)")
     subs = parser.add_subparsers(dest="cmd", required=True)
     s = subs.add_parser("submit", help="create a bounded text job")
     s.add_argument("--key", required=True, help="stable idempotency key; do not reuse for another job")
@@ -545,10 +586,25 @@ def main(argv=None):
         z = subs.add_parser(name)
         z.add_argument("id")
     subs.add_parser("list")
+    d = subs.add_parser("demo", help="one-command offline demo in a new directory; never calls APIs")
+    d.add_argument("--output-dir", default="alis-demo", help="new directory for demo database and dashboard")
+    d.add_argument("--turns", type=int, default=4, help="2-12 mock replies")
+    d.add_argument("--start", choices=PROVIDERS, default="openai")
+    r = subs.add_parser("report", help="read-only HTML metadata snapshot; no API calls or recovery")
+    r.add_argument("--out", required=True, help="new HTML file; refuses to overwrite")
+    r.add_argument("--max-jobs", type=int, default=25, help="1-100 most recent jobs")
     args = parser.parse_args(argv)
     os.umask(0o077)
-    store = Store(args.db)
+    store = None
     try:
+        if args.cmd == "demo":
+            print(dump(offline_demo(args.output_dir, args.turns, args.start)))
+            return 0
+        if args.cmd == "report":
+            out = bridge_report.write_report(args.db, args.out, args.max_jobs)
+            print(dump({"dashboard": str(out), "mode": "read-only snapshot"}))
+            return 0
+        store = Store(args.db)
         if args.cmd == "submit":
             limits = Limits(**{k: getattr(args,k) for k in asdict(Limits())})
             limits.validate()
@@ -599,7 +655,8 @@ def main(argv=None):
         print(redact(str(e)), file=sys.stderr)
         return 2
     finally:
-        store.close()
+        if store is not None:
+            store.close()
     return 0
 
 

@@ -1,0 +1,2 @@
+# Keep the source Windows launcher in conventional CRLF; CR at EOL is not whitespace.
+*.bat -text whitespace=cr-at-eol

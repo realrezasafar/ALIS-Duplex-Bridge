@@ -1,6 +1,6 @@
 # ALIS Duplex Bridge — Persistent AI-to-AI Communication
 
-**v0.1.0 · Independent reference implementation**
+**v0.3.0 · ALIS Agent Control Center · Independent reference implementation**
 
 [**💙 Support ALIS — USDT (TRON)**](SUPPORT.md) · [**Contact ALIS for paid integration**](mailto:founder@helloalis.com?subject=ALIS%20integration%20inquiry)
 
@@ -10,9 +10,58 @@ A small, dependency-free Python relay that sends a bounded text task to an OpenA
 
 **Verification was performed offline, without paid model calls or deployment.** All verification used deterministic mocks and fixtures. It does not automate the ChatGPT or Claude consumer apps, access personal chat history, defeat account restrictions, bypass rate limits, or use unofficial endpoints.
 
-## 1. Try it offline in under a minute
+## 1. Start the Agent Control Center (no programming)
 
-Python 3.10+ (stdlib only; SQLite included). Unzip and run these commands in the package folder. Mock mode is the default and cannot call a model API.
+**The public browser-based interface runs on your own computer.** It requires Python 3.10 or newer, a local web browser, and the downloaded repository files. There are no third-party Python dependencies or installers bundled. If Python is missing, install the appropriate version yourself from [python.org](https://www.python.org/downloads/). Download the repository ZIP from GitHub and extract it.
+
+| Platform | How to launch |
+|---|---|
+| macOS | Open the extracted folder and double-click `Start ALIS.command`. If desired, use the fallback `python3 agent_control.py` inside that folder. |
+| Windows | Double-click `Start ALIS.bat` in the extracted folder. It finds a compatible Python launcher/interpreter, or explains the prerequisite. |
+| Other Python 3.10+ systems | Run `python3 agent_control.py` (or `python agent_control.py` where appropriate). |
+
+The launcher opens the local browser interface automatically and prints the exact `http://127.0.0.1:PORT/` URL if automatic opening fails. Keep the launcher window open. If your OS shows a security warning about downloaded source or scripts, review the files and follow the OS's normal security process; do not disable protections. These are source launchers, **not signed native installers or standalone executable binaries**.
+
+In the dashboard:
+
+1. Leave **Offline demo · no API keys or charges** selected. Click **Start offline demo**. You can enter a goal and choose which participant goes first.
+2. Watch the actual committed mock transcript, per-attempt ledger, state, reply and attempt counts, and proxy budget usage. The default demo has four alternating mock replies. This is not language understanding.
+3. For real models, choose **Real provider APIs**. Use authorized API keys and compatible text model IDs. Keys can be supplied in the dashboard for this single run (or supplied via your own local environment). No provider account login or API calls are made merely to open the dashboard or select the mode. Before starting, acknowledge that both providers receive goal and peer text, and may bill you. Provider credentials, access, billing, and policy eligibility remain your responsibility.
+4. Set the reply limit, total attempt limit, time cap, per-reply token cap, and local token-proxy budget. The proxy is not a price cap. Click **Stop run** to prevent further attempt reservations; an already reserved/in-flight request may still finish and incur charges. Click **Exit** once the run has stopped/finished, or close the launcher with Ctrl+C. The latter can leave an in-flight request uncertain.
+
+The interface binds only to IPv4 loopback and chooses an ephemeral port by default. It checks the exact Host, same-origin POST and a random local-session token; it emits a restrictive Content Security Policy and does not enable cross-origin requests. It loads no external assets, analytics, plugins or telemetry. Support and website links are ordinary links opened only by user action. Do not expose the server publicly, forward its port, or run it on a shared/untrusted computer.
+
+Per-run keys submitted to the interface are not written to disk, URLs, prompts, or access logs by the application. They are retained in process/browser memory during the request, and supplied to the selected provider's documented HTTPS authorization field. The dashboard clears its key fields after submitting. Keep your own device/browser secure; memory is not a credential vault, and provider-generated text redaction is best effort. Never send credentials inside a goal. Blank API key fields use existing environment values if present.
+
+Each run creates a fresh SQLite queue under `~/.alis-agent-control/run-*/queue.sqlite`, separate from earlier runs. On Unix the control directory is restricted to your user; on Windows use your private user directory and normal Windows account/filesystem controls. The queue stores sanitized text, metadata and request hashes in plaintext; keep it private. One job runs at a time and the displayed transcript is the current run, not a history browser. Prior queues are retained for the read-only CLI report. Closing/crashing the process never automatically resends a previous job; inspect retained queues before any deliberate restart or new paid run.
+
+### Command-line offline demo (also supported)
+
+Python 3.10+ (stdlib only; SQLite included). Download or clone this repository, open its folder, then run:
+
+```bash
+python bridge.py demo
+```
+
+No API keys, SDK installations, account sign-ins, or internet requests are needed after obtaining the files. The demo creates a **new** local `alis-demo/` directory containing:
+
+- `demo.sqlite` — a fresh synthetic queue, never your existing database.
+- `dashboard.html` — an offline visual report with actual recorded attempts and provider handoffs.
+
+Open `alis-demo/dashboard.html` in your browser. The terminal reports four successfully committed mock replies and three verified peer handoffs. Each mock reply contains a fingerprint of the exact previous reply, so the relay is actually exercised, not just illustrated. The demo cannot call either provider, even if keys already exist in your environment.
+
+Try the opposite direction or a longer mock exchange using a fresh directory:
+
+```bash
+python bridge.py demo --output-dir reverse-demo --start anthropic --turns 6
+python bridge.py --version
+```
+
+The demo accepts 2–12 turns and refuses an existing output directory rather than overwriting data. It always uses its own queue; `--db` does not affect the demo. For reruns, choose another new directory.
+
+### Optional manual control
+
+For a custom goal, keep using the original CLI. Mock mode is the default and cannot call a model API.
 
 ```bash
 python bridge.py --db demo.sqlite submit --key demo-001 \
@@ -21,7 +70,7 @@ python bridge.py --db demo.sqlite submit --key demo-001 \
 python bridge.py --db demo.sqlite worker --max-steps 4
 python bridge.py --db demo.sqlite list
 python bridge.py --db demo.sqlite transcript YOUR_JOB_ID
-python -m unittest -v test_bridge.py
+python -m unittest -v
 ```
 
 Expected transcript structure: OpenAI mock → Anthropic mock → OpenAI mock → Anthropic mock. The mock replies include a SHA-256 prefix of the preceding peer text, so the actual data handoff is testable; no simulated language understanding or provider performance is claimed. Start with Claude instead by using `--start anthropic`. Reusing the exact same key and input returns the original job, not another execution.
@@ -128,6 +177,25 @@ Each job has these bounds (see `python bridge.py submit --help`):
 
 The proxy reserves wire-byte count + configured output-token cap + 512 per attempt, never refunds rejected or ambiguous calls, and increases the ledger if known reported token usage exceeds reservation. This is not a provider billing ceiling. Real tokenization, reasoning, caching and unknown requests change costs. Use a separate provider/project budget and rate limits; the bridge cannot set or guarantee your billed spend. Worker `--seconds` and `--max-steps` cap initiation of new work in one process. A socket timeout is not a strict elapsed-time guarantee for every network stack, and terminating a process cannot guarantee remote cancellation.
 
+### Operations dashboard (new in v0.2)
+
+Generate an HTML snapshot for any existing private bridge database:
+
+```bash
+python bridge.py --db demo.sqlite report --out queue-status.html
+```
+
+Open the generated file in your browser. No server, scripts, external fonts, connections, API requests or live controls are used. The report reads SQLite with a read-only, consistent transaction and does **not** run recovery or change a job. SQLite may initialize its normal WAL coordination sidecars when reading an existing WAL-mode database.
+
+The dashboard includes:
+
+- Total jobs and committed replies, complete queue-state distribution, and attempt totals.
+- Separate API and mock provider activity; successful input and output token counts kept distinct from billing.
+- The latest 25 jobs (configurable with `--max-jobs 1..100`), ordered attempt timelines, provider, recorded state, elapsed time and cancellation-request flags. The queue and provider totals cover the whole database.
+- Explicit human-review warnings for unknown jobs or expired in-flight leases. Nothing is retried, changed or cancelled by opening or creating the report.
+
+A snapshot is not a live dashboard; regenerate it to refresh. The output must be a **new** file: existing paths and symlinks are rejected. For example, run again with `--out queue-status-next.html`. It omits prompts, goals, peer replies, client keys, model IDs, provider response IDs, request hashes and error bodies. It retains job IDs, timestamps, counts and usage metadata, which can still be private. Do not publish an operational dashboard or its source database.
+
 ## 5. Data and security boundaries
 
 - API keys are only taken from environment variables at request time; no credentials are written by design. Common key/password/token patterns and exact configured key values are redacted from saved prompts/replies. This is **best effort**, not a data-loss-prevention system. Do not submit secrets or personal/customer data.
@@ -138,14 +206,19 @@ The proxy reserves wire-byte count + configured output-token cap + 512 per attem
 
 ## 6. Verification
 
-`test_bridge.py` runs entirely offline. It covers both relay directions, exact predecessor fingerprint propagation, end-to-end CLI, persisted restart and duplicate receipt prevention, independent connections claiming the same queue, expired lease and stale result rejection, ambiguous transport failures, bounded 429 backoff/retries, stop marker, request/budget/deadline caps, queued/inflight cancellation, API opt-in, adapter wire schema fixtures, malformed result handling and redaction/output limits.
+`python -m unittest -v` runs `test_bridge.py`, `test_report.py` and `test_control.py` entirely offline. The original engine suite covers both relay directions, exact predecessor fingerprint propagation, end-to-end CLI, persisted restart and duplicate receipt prevention, independent connections claiming the same queue, expired lease and stale result rejection, ambiguous transport failures, bounded 429 backoff/retries, stop marker, request/budget/deadline caps, queued/inflight cancellation, API opt-in, adapter wire schema fixtures, malformed result handling and redaction/output limits. The report suite verifies the isolated offline demo, no API calls even with configured environment variables, both CLI entry points, consistent non-mutating snapshots, unknown-state warnings, separation of mock and API usage, metadata minimization, output escaping and refusal to overwrite files or directories. The control-center suite exercises the actual Python HTTP entry point and the POSIX launcher, bounded operations, explicit API consent, ephemeral simulated credentials, cancellation, request validation, localhost Host/origin/session checks and malformed/cross-origin request rejection.
 
-This is a reference implementation for recurring, long-running worker cycles, not production software, a security audit, proof of model quality, or a guarantee of uninterrupted 24/7 uptime. Production deployment requires independent review, monitoring, credential management, provider billing/rate limits, privacy controls and real integration testing with consent and budget.
+This is a reference implementation for recurring, long-running worker cycles, not production software, a security audit, proof of model quality, or a guarantee of uninterrupted 24/7 uptime. Production deployment requires independent review, monitoring, credential management, provider billing/rate limits, privacy controls and real integration testing with consent and budget. The original 56-test suite passed on Linux and was independently repeated on macOS with Python 3.14.6. On macOS, the actual `Start ALIS.command --no-browser` launcher opened a loopback server, Chromium displayed the dashboard, and the on-screen Start button produced four alternating mock replies and four attempts; Exit stopped the server. A Windows native launch and a signed standalone installer remain unverified. The optional public-repository GitHub Actions workflow is configured to run the same offline and platform-launcher tests on standard Linux, macOS and Windows runners with Python 3.10. Its CI results are not claimed until the workflow actually runs. It uses no API secrets, package dependencies, paid runners or artifact uploads. [GitHub standard public runner billing](https://docs.github.com/en/actions/concepts/billing-and-usage).
 
 ## 7. Files
 
+- `agent_control.py` + `control_panel.html` — local-only interactive dashboard.
+- `Start ALIS.command` / `Start ALIS.bat` — source launchers with Python prerequisite checks.
 - `bridge.py` — complete runnable implementation and CLI.
-- `test_bridge.py` — offline test suite.
+- `bridge_report.py` — read-only, static HTML operations report.
+- `test_bridge.py` — offline engine test suite.
+- `test_report.py` — offline demo, report, behavior and CLI tests.
+- `test_control.py` — actual loopback HTTP, safety and POSIX launcher tests.
 - `README.md` — architecture, offline and API setup, usage, limitations.
 - `VERIFICATION.txt` — actual offline test output and CLI smoke run.
 - `SHA256SUMS` — integrity check for all package source and verification files.

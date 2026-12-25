@@ -1,4 +1,8 @@
-Offline verification (Python 3.12.16)
+ALIS Duplex Bridge 0.3.0 — local Control Center offline verification
+Base public commit: 90fd2fcfb05130bbd28c319e13c8cfb278e377f9
+Python version:
+Python 3.12.16
+Run command: python -m unittest -v
 test_anthropic_adapter_schema (test_bridge.BridgeTests.test_anthropic_adapter_schema) ... ok
 test_api_jobs_not_claimed_without_opt_in (test_bridge.BridgeTests.test_api_jobs_not_claimed_without_opt_in) ... ok
 test_cancel_queued (test_bridge.BridgeTests.test_cancel_queued) ... ok
@@ -25,24 +29,47 @@ test_runtime_deadline (test_bridge.BridgeTests.test_runtime_deadline) ... ok
 test_stop_marker (test_bridge.BridgeTests.test_stop_marker) ... ok
 test_transport_ambiguity_no_retry (test_bridge.BridgeTests.test_transport_ambiguity_no_retry) ... ok
 test_worker_window_clamps_socket_timeout (test_bridge.BridgeTests.test_worker_window_clamps_socket_timeout) ... ok
+test_actual_http_offline_demo_with_configured_env_keys (test_control.HTTPTests.test_actual_http_offline_demo_with_configured_env_keys) ... ok
+test_api_requires_consent_and_credentials_before_run (test_control.HTTPTests.test_api_requires_consent_and_credentials_before_run) ... ok
+test_cross_site_fetch_and_cors_preflight_blocked (test_control.HTTPTests.test_cross_site_fetch_and_cors_preflight_blocked) ... ok
+test_explicit_api_fixture_uses_ephemeral_keys_and_redacts (test_control.HTTPTests.test_explicit_api_fixture_uses_ephemeral_keys_and_redacts) ... ok
+test_invalid_json_unknown_fields_and_limits (test_control.HTTPTests.test_invalid_json_unknown_fields_and_limits) ... ok
+test_loopback_only_and_page_security_headers (test_control.HTTPTests.test_loopback_only_and_page_security_headers) ... ok
+test_missing_or_wrong_token_blocks_reads_and_writes (test_control.HTTPTests.test_missing_or_wrong_token_blocks_reads_and_writes) ... ok
+test_post_origin_must_match_exact_loopback_url (test_control.HTTPTests.test_post_origin_must_match_exact_loopback_url) ... ok
+test_quit_only_when_idle (test_control.HTTPTests.test_quit_only_when_idle) ... ok
+test_reverse_and_proxy_budget_stop (test_control.HTTPTests.test_reverse_and_proxy_budget_stop) ... ok
+test_stop_and_concurrent_start_prevent_second_reservation (test_control.HTTPTests.test_stop_and_concurrent_start_prevent_second_reservation) ... ok
+test_unknown_paths_and_body_fields_rejected (test_control.HTTPTests.test_unknown_paths_and_body_fields_rejected) ... ok
+test_wrong_host_rejected_even_with_token (test_control.HTTPTests.test_wrong_host_rejected_even_with_token) ... ok
+test_python_entrypoint_and_platform_launcher (test_control.LauncherTests.test_python_entrypoint_and_platform_launcher) ... ok
+test_cli_demo_report_and_missing_db (test_report.DemoTests.test_cli_demo_report_and_missing_db) ... ok
+test_cli_report_does_not_touch_default_database (test_report.DemoTests.test_cli_report_does_not_touch_default_database) ... ok
+test_demo_never_uses_api_even_if_keys_exist (test_report.DemoTests.test_demo_never_uses_api_even_if_keys_exist) ... ok
+test_existing_demo_directory_preserved (test_report.DemoTests.test_existing_demo_directory_preserved) ... ok
+test_invalid_turns_does_not_create_directory (test_report.DemoTests.test_invalid_turns_does_not_create_directory) ... ok
+test_empty_snapshot (test_report.SnapshotTests.test_empty_snapshot) ... ok
+test_expired_attempt_is_flagged_without_recovery (test_report.SnapshotTests.test_expired_attempt_is_flagged_without_recovery) ... ok
+test_max_jobs_validated (test_report.SnapshotTests.test_max_jobs_validated) ... ok
+test_missing_db_refuses_creation (test_report.SnapshotTests.test_missing_db_refuses_creation) ... ok
+test_modes_are_separate_and_metadata_excludes_sensitive_columns (test_report.SnapshotTests.test_modes_are_separate_and_metadata_excludes_sensitive_columns) ... ok
+test_recency_cap_does_not_change_total (test_report.SnapshotTests.test_recency_cap_does_not_change_total) ... ok
+test_report_exclusive_creation_and_private_permission (test_report.SnapshotTests.test_report_exclusive_creation_and_private_permission) ... ok
+test_report_refuses_symlink_output (test_report.SnapshotTests.test_report_refuses_symlink_output) ... ok
+test_special_id_escaped_and_nominal_labels_allowlisted (test_report.SnapshotTests.test_special_id_escaped_and_nominal_labels_allowlisted) ... ok
+test_unknown_attempt_counts_in_provider_and_warning (test_report.SnapshotTests.test_unknown_attempt_counts_in_provider_and_warning) ... ok
+test_wrong_existing_db_schema_fails (test_report.SnapshotTests.test_wrong_existing_db_schema_fails) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 0.476s
+Ran 56 tests in 2.766s
 
 OK
-Static runtime URL literals: only the two documented API endpoints.
-Attribution is documentation only; fixed model system instruction has no promotion.
+Quit tests verify active jobs prevent Exit, closed state rejects subsequent starts, and HTTP connection is refused after clean process exit.
+POSIX launcher shell syntax passes sh -n.
+HTML parser check: unique IDs, no linked scripts/styles. JavaScript syntax passes Node --check.
+Live browser visual/UI click test UNVERIFIED: the Linux headless Chromium binary was unavailable, and the separate browser surface could not connect to the sandbox-local loopback port. Actual HTTP Python and POSIX launcher entrypoint tests passed.
+No live API calls, no real credentials, no cost. API mode was tested with deterministic fixtures; Windows and macOS native launchers, browser visual rendering and long-duration operation remain unverified.
+Optional public-only GitHub CI matrix uses official action references verified by git ls-remote (checkout v4: 11d5960a326750d5838078e36cf38b85af677262; setup-python v5: a26af69be951a213d495a4c3e4e4022e16d87065). CI workflow has not run.
+Existing SUPPORT.md, author credit, TRON receiving QR and funding link are preserved byte-for-byte.
 
-CLI smoke: {'attempts_processed': 4, 'seconds': 0.002}
-Terminal state: completed turns: 4 requests: 4
-openai mock turn 1: propose a testable answer; peer=human; peer_digest=none.
-anthropic mock turn 2: review assumptions; peer=openai; peer_digest=ca5b3cf87fc5.
-openai mock turn 3: propose a testable answer; peer=anthropic; peer_digest=b482ebb5e8f3.
-anthropic mock turn 4: review assumptions; peer=openai; peer_digest=d1f43f80e5d3.
-Second worker attempts: 0
-
-Provider API traffic: 0 (offline mock and adapter fixtures only).
-  607 bridge.py
-  267 test_bridge.py
-  152 README.md
- 1026 total
+Independent macOS verification (2026-12-25): Python 3.14.6, 56/56 unit and loopback tests passed in 1.138 seconds. Executable Start ALIS.command --no-browser launched the local server using a fresh private QA directory, with both API key environment variables unset. Chrome rendered the actual dashboard; selecting the default offline mode and clicking Start produced 4 alternating mocked replies, 4 successful attempts, and Completed state. The visible USDT (TRON) support link targets the existing public SUPPORT.md. Clicking Exit displayed Closed and the process exited successfully. No real API requests or charges. Native Windows launch and long-duration live operation have not been verified.
