@@ -1,8 +1,47 @@
 # ALIS Duplex Bridge — Persistent AI-to-AI Communication
 
-**v0.3.0 · ALIS Agent Control Center · Independent reference implementation**
+**v0.3.0 preview · ALIS Agent Control Center · Independent, MIT-licensed reference implementation**
 
-[**💙 Support ALIS — USDT (TRON)**](SUPPORT.md) · [**Contact ALIS for paid integration**](mailto:founder@helloalis.com?subject=ALIS%20integration%20inquiry)
+Run a two-way OpenAI ↔ Anthropic relay from your own computer. Start with a free, deterministic offline demo: no API keys, no third-party Python packages, and no provider requests. See exactly which participant replied, what was committed, and when the relay stopped.
+
+[**Download v0.3.0 preview**](https://github.com/realrezasafar/ALIS-Duplex-Bridge/releases/tag/v0.3.0) · [**Quick start**](#1-start-the-agent-control-center-no-programming) · [**Test evidence**](VERIFICATION.txt) · [**💙 Support ALIS — USDT (TRON)**](SUPPORT.md)
+
+## Try the offline demo first
+
+1. Download the portable ZIP from the [v0.3.0 release](https://github.com/realrezasafar/ALIS-Duplex-Bridge/releases/tag/v0.3.0), then extract it. You need [Python 3.10+](https://www.python.org/downloads/) and a local browser.
+2. On macOS, open `Start ALIS.command`; on Windows, open `Start ALIS.bat` (native Windows execution is not yet verified). These are source launchers, not signed installers. Alternatively, from the extracted directory run `python3 agent_control.py` on macOS/Linux, or `py -3 agent_control.py` on Windows if the Python launcher is installed.
+3. Keep **Offline demo · no API keys or charges** selected. Press **Start offline demo**, then inspect the transcript and attempt ledger. Press **Exit** after the run completes.
+
+**What the demo actually does**
+
+```text
+OpenAI mock → Anthropic mock → OpenAI mock → Anthropic mock
+Completed | 4 committed mock replies | 4 attempts | 0 provider requests
+```
+
+This is an illustrative summary of the independently observed macOS demo outcome, not a model-quality benchmark or literal terminal output. Each mock reply carries a SHA-256 prefix derived from the exact prior peer reply, so the handoff can be checked. For the CLI-only equivalent, see the [command-line offline demo](#command-line-offline-demo-also-supported).
+
+| Evidence for the v0.3.0 preview | Status |
+|---|---|
+| Linux Python 3.12.16 offline suite | 56/56 passed |
+| macOS Python 3.14.6 offline suite | 56/56 passed |
+| Actual macOS source launcher, Chrome dashboard, offline run and Exit | Verified |
+| Windows native launcher execution and hosted cross-platform CI | Not yet verified |
+| Live API calls, signed native installers, long-duration operation | Not yet verified |
+
+[See the original verification record](VERIFICATION.txt) and [the release notes](https://github.com/realrezasafar/ALIS-Duplex-Bridge/releases/tag/v0.3.0).
+
+### Check the release download (optional)
+
+The v0.3.0 release notes publish the following SHA-256 for the **portable ZIP asset**, not GitHub's automatically generated source archives:
+
+```text
+2b85af731601dad807d447a9014b4cb351f5ac7e39080e6728c75bceec2cb9ff
+```
+
+Compute the SHA-256 of the downloaded portable ZIP with `shasum -a 256` on macOS, `sha256sum` on Linux, or PowerShell's `Get-FileHash -Algorithm SHA256` on Windows, passing the downloaded ZIP path. Compare it to that digest before extracting. A matching checksum detects corruption or a different file; it is not a cryptographic signature from the author.
+
+[**Contact ALIS for paid integration**](mailto:founder@helloalis.com?subject=ALIS%20integration%20inquiry)
 
 Attribution: ALIS · Reza Safarzadeh Fallahhesar · [helloalis.com](https://helloalis.com). This is static, human-readable attribution only; neither the source header nor the homepage is sent in model prompts, and the code never calls that website. No analytics, telemetry, downloads or tracking are included.
 
